@@ -1,0 +1,55 @@
+package com.klef.fsad.exam;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+import java.util.Date;
+
+public class ClientDemo {
+
+    private static SessionFactory factory;
+
+    static {
+        factory = new Configuration().configure("hibernate.cfg.xml").buildSessionFactory();
+    }
+
+    public static void insertDepartment() {
+        Session session = factory.openSession();
+        Transaction tx = session.beginTransaction();
+
+        Department dept = new Department("IT", "Handles IT operations", new Date(), "Active");
+        session.save(dept);
+
+        tx.commit();
+        session.close();
+        System.out.println("Inserted: " + dept);
+    }
+
+    public static void deleteDepartment(int id) {
+        Session session = factory.openSession();
+        Transaction tx = session.beginTransaction();
+
+        Department dept = session.get(Department.class, id);
+        if (dept != null) {
+            session.delete(dept);
+            System.out.println("Deleted Department with ID: " + id);
+        } else {
+            System.out.println("Department not found with ID: " + id);
+        }
+
+        tx.commit();
+        session.close();
+    }
+
+    public static void main(String[] args) {
+        // Insert a new record
+        insertDepartment();
+
+        // Delete a record by ID (example: 1)
+        deleteDepartment(1);
+
+        factory.close();
+    }
+}
